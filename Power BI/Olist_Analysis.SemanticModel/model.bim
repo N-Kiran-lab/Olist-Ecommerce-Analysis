@@ -1,0 +1,599 @@
+{
+  "compatibilityLevel": 1567,
+  "model": {
+    "culture": "en-US",
+    "defaultPowerBIDataSourceVersion": "powerBI_V3",
+    "sourceQueryCulture": "en-IN",
+    "tables": [
+      {
+        "name": "dim_date",
+        "columns": [
+          {
+            "name": "date",
+            "dataType": "dateTime",
+            "sourceColumn": "date",
+            "summarizeBy": "none",
+            "formatString": "yyyy-mm-dd",
+            "isKey": true
+          },
+          {
+            "name": "year",
+            "dataType": "int64",
+            "sourceColumn": "year",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "month_no",
+            "dataType": "int64",
+            "sourceColumn": "month_no",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "month_name",
+            "dataType": "string",
+            "sourceColumn": "month_name",
+            "summarizeBy": "none",
+            "sortByColumn": "month_no"
+          },
+          {
+            "name": "year_month",
+            "dataType": "string",
+            "sourceColumn": "year_month",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "full_month",
+            "dataType": "boolean",
+            "sourceColumn": "full_month",
+            "summarizeBy": "none"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "dim_date",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = PostgreSQL.Database(Server, Database),",
+                "    Data = Source{[Schema=\"rpt\", Item=\"dim_date\"]}[Data],",
+                "    Typed = Table.TransformColumnTypes(Data, {{\"date\", type date}, {\"year\", Int64.Type}, {\"month_no\", Int64.Type}, {\"month_name\", type text}, {\"year_month\", type text}, {\"full_month\", type logical}})",
+                "in",
+                "    Typed"
+              ]
+            }
+          }
+        ],
+        "dataCategory": "Time"
+      },
+      {
+        "name": "dim_order",
+        "columns": [
+          {
+            "name": "order_id",
+            "dataType": "string",
+            "sourceColumn": "order_id",
+            "summarizeBy": "none",
+            "isKey": true
+          },
+          {
+            "name": "order_status",
+            "dataType": "string",
+            "sourceColumn": "order_status",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "state",
+            "dataType": "string",
+            "sourceColumn": "state",
+            "summarizeBy": "none"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "dim_order",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = PostgreSQL.Database(Server, Database),",
+                "    Orders = Table.SelectColumns(Source{[Schema=\"core\", Item=\"orders\"]}[Data], {\"order_id\", \"customer_id\", \"order_status\"}),",
+                "    Customers = Table.SelectColumns(Source{[Schema=\"core\", Item=\"customers\"]}[Data], {\"customer_id\", \"state\"}),",
+                "    Joined = Table.NestedJoin(Orders, {\"customer_id\"}, Customers, {\"customer_id\"}, \"c\", JoinKind.Inner),",
+                "    Expanded = Table.ExpandTableColumn(Joined, \"c\", {\"state\"}),",
+                "    Kept = Table.SelectColumns(Expanded, {\"order_id\", \"order_status\", \"state\"}),",
+                "    Typed = Table.TransformColumnTypes(Kept, {{\"order_id\", type text}, {\"order_status\", type text}, {\"state\", type text}})",
+                "in",
+                "    Typed"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "fact_orders",
+        "columns": [
+          {
+            "name": "order_id",
+            "dataType": "string",
+            "sourceColumn": "order_id",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "order_date",
+            "dataType": "dateTime",
+            "sourceColumn": "order_date",
+            "summarizeBy": "none",
+            "formatString": "yyyy-mm-dd"
+          },
+          {
+            "name": "order_status",
+            "dataType": "string",
+            "sourceColumn": "order_status",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "customer_unique_id",
+            "dataType": "string",
+            "sourceColumn": "customer_unique_id",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "item_price",
+            "dataType": "decimal",
+            "sourceColumn": "item_price",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "freight",
+            "dataType": "decimal",
+            "sourceColumn": "freight",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "billed",
+            "dataType": "decimal",
+            "sourceColumn": "billed",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "paid",
+            "dataType": "decimal",
+            "sourceColumn": "paid",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "score",
+            "dataType": "int64",
+            "sourceColumn": "score",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "days_vs_promise",
+            "dataType": "int64",
+            "sourceColumn": "days_vs_promise",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "customer_delivered_orders",
+            "dataType": "int64",
+            "sourceColumn": "customer_delivered_orders",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "difference",
+            "dataType": "decimal",
+            "sourceColumn": "difference",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "recon_status",
+            "dataType": "string",
+            "sourceColumn": "recon_status",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "is_late",
+            "dataType": "int64",
+            "sourceColumn": "is_late",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "delay_band",
+            "dataType": "string",
+            "sourceColumn": "delay_band",
+            "summarizeBy": "none"
+          },
+          {
+            "type": "calculated",
+            "name": "status_group",
+            "dataType": "string",
+            "expression": "SWITCH(fact_orders[order_status], \"delivered\", \"Delivered\", \"canceled\", \"Canceled\", \"unavailable\", \"Unavailable\", \"Other\")",
+            "summarizeBy": "none"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "fact_orders",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = PostgreSQL.Database(Server, Database),",
+                "    Data = Source{[Schema=\"rpt\", Item=\"fact_orders\"]}[Data],",
+                "    Typed = Table.TransformColumnTypes(Data, {{\"order_id\", type text}, {\"order_date\", type date}, {\"order_status\", type text}, {\"customer_unique_id\", type text}, {\"item_price\", Currency.Type}, {\"freight\", Currency.Type}, {\"billed\", Currency.Type}, {\"paid\", Currency.Type}, {\"score\", Int64.Type}, {\"days_vs_promise\", Int64.Type}, {\"customer_delivered_orders\", Int64.Type}, {\"difference\", Currency.Type}, {\"recon_status\", type text}, {\"is_late\", Int64.Type}, {\"delay_band\", type text}})",
+                "in",
+                "    Typed"
+              ]
+            }
+          }
+        ],
+        "measures": [
+          {
+            "name": "Orders",
+            "expression": "COUNTROWS(fact_orders)",
+            "formatString": "#,##0"
+          },
+          {
+            "name": "Total Paid",
+            "expression": "SUM(fact_orders[paid])",
+            "formatString": "\"R$\" #,##0"
+          },
+          {
+            "name": "Total Billed",
+            "expression": "SUM(fact_orders[billed])",
+            "formatString": "\"R$\" #,##0.00"
+          },
+          {
+            "name": "Paid minus Billed",
+            "expression": "SUM(fact_orders[paid]) - SUM(fact_orders[billed])",
+            "formatString": "\"R$\" #,##0.00"
+          },
+          {
+            "name": "AOV",
+            "expression": "CALCULATE(AVERAGE(fact_orders[paid]), KEEPFILTERS(fact_orders[order_status] = \"delivered\"))",
+            "formatString": "\"R$\" #,##0.00"
+          },
+          {
+            "name": "Late Share",
+            "expression": "AVERAGE(fact_orders[is_late])",
+            "formatString": "0.00%"
+          },
+          {
+            "name": "Avg Review Score",
+            "expression": "AVERAGE(fact_orders[score])",
+            "formatString": "0.00"
+          },
+          {
+            "name": "Returned for Another Order",
+            "expression": "DIVIDE(CALCULATE(DISTINCTCOUNT(fact_orders[customer_unique_id]), KEEPFILTERS(fact_orders[order_status] = \"delivered\"), KEEPFILTERS(fact_orders[customer_delivered_orders] > 1)), CALCULATE(DISTINCTCOUNT(fact_orders[customer_unique_id]), KEEPFILTERS(fact_orders[order_status] = \"delivered\")))",
+            "formatString": "0.00%"
+          },
+          {
+            "name": "Matched Orders",
+            "expression": "CALCULATE([Orders], KEEPFILTERS(fact_orders[recon_status] = \"Matched\"))",
+            "formatString": "#,##0"
+          },
+          {
+            "name": "Match Share",
+            "expression": "DIVIDE([Matched Orders], CALCULATE([Orders], KEEPFILTERS(fact_orders[recon_status] IN {\"Matched\", \"Overpaid\", \"Underpaid\"})))",
+            "formatString": "0.00%"
+          },
+          {
+            "name": "Exception Orders",
+            "expression": "CALCULATE([Orders], KEEPFILTERS(fact_orders[recon_status] <> \"Matched\"))",
+            "formatString": "#,##0"
+          },
+          {
+            "name": "Paid with No Items",
+            "expression": "CALCULATE([Total Paid], KEEPFILTERS(fact_orders[recon_status] = \"Paid, no items\"))",
+            "formatString": "\"R$\" #,##0.00"
+          },
+          {
+            "name": "Paid Growth 2018 vs 2017 (Jan-Aug)",
+            "expression": "VAR Period2018 = CALCULATETABLE(DATESBETWEEN(dim_date[date], DATE(2018,1,1), DATE(2018,8,31)), REMOVEFILTERS(dim_date))\nVAR Period2017 = CALCULATETABLE(SAMEPERIODLASTYEAR(Period2018), REMOVEFILTERS(dim_date))\nVAR ThisYear = CALCULATE([Total Paid], REMOVEFILTERS(dim_date), Period2018)\nVAR LastYear = CALCULATE([Total Paid], REMOVEFILTERS(dim_date), Period2017)\nRETURN DIVIDE(ThisYear - LastYear, LastYear)",
+            "formatString": "0.0%"
+          },
+          {
+            "name": "Billed Text",
+            "expression": "IF(ISBLANK([Total Billed]), BLANK(), FORMAT([Total Billed], \"\\R$ #,##0.00\", \"en-US\"))",
+            "formatString": ""
+          },
+          {
+            "name": "Paid Text",
+            "expression": "IF(ISBLANK([Total Paid]), BLANK(), FORMAT([Total Paid], \"\\R$ #,##0.00\", \"en-US\"))",
+            "formatString": ""
+          },
+          {
+            "name": "Gap Text",
+            "expression": "IF(ISBLANK([Paid minus Billed]), BLANK(), FORMAT([Paid minus Billed], \"\\R$ #,##0.00\", \"en-US\"))",
+            "formatString": ""
+          },
+          {
+            "name": "No Items Text",
+            "expression": "IF(ISBLANK([Paid with No Items]), BLANK(), FORMAT([Paid with No Items], \"\\R$ #,##0.00\", \"en-US\"))",
+            "formatString": ""
+          }
+        ]
+      },
+      {
+        "name": "fact_items",
+        "columns": [
+          {
+            "name": "order_id",
+            "dataType": "string",
+            "sourceColumn": "order_id",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "order_item_id",
+            "dataType": "int64",
+            "sourceColumn": "order_item_id",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "order_date",
+            "dataType": "dateTime",
+            "sourceColumn": "order_date",
+            "summarizeBy": "none",
+            "formatString": "yyyy-mm-dd"
+          },
+          {
+            "name": "order_status",
+            "dataType": "string",
+            "sourceColumn": "order_status",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "category",
+            "dataType": "string",
+            "sourceColumn": "category",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "price",
+            "dataType": "decimal",
+            "sourceColumn": "price",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "freight",
+            "dataType": "decimal",
+            "sourceColumn": "freight",
+            "summarizeBy": "none"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "fact_items",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = PostgreSQL.Database(Server, Database),",
+                "    Data = Source{[Schema=\"rpt\", Item=\"fact_items\"]}[Data],",
+                "    Typed = Table.TransformColumnTypes(Data, {{\"order_id\", type text}, {\"order_item_id\", Int64.Type}, {\"order_date\", type date}, {\"order_status\", type text}, {\"category\", type text}, {\"price\", Currency.Type}, {\"freight\", Currency.Type}})",
+                "in",
+                "    Typed"
+              ]
+            }
+          }
+        ],
+        "measures": [
+          {
+            "name": "Item Sales",
+            "expression": "SUM(fact_items[price])",
+            "formatString": "\"R$\" #,##0"
+          },
+          {
+            "name": "Top 8 Category Sales",
+            "expression": "IF(RANKX(ALL(fact_items[category]), [Item Sales]) <= 8, [Item Sales])",
+            "formatString": "\"R$\" #,##0"
+          }
+        ]
+      },
+      {
+        "name": "fact_payments",
+        "columns": [
+          {
+            "name": "order_id",
+            "dataType": "string",
+            "sourceColumn": "order_id",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "payment_sequential",
+            "dataType": "int64",
+            "sourceColumn": "payment_sequential",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "order_date",
+            "dataType": "dateTime",
+            "sourceColumn": "order_date",
+            "summarizeBy": "none",
+            "formatString": "yyyy-mm-dd"
+          },
+          {
+            "name": "order_status",
+            "dataType": "string",
+            "sourceColumn": "order_status",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "payment_type",
+            "dataType": "string",
+            "sourceColumn": "payment_type",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "installments",
+            "dataType": "int64",
+            "sourceColumn": "installments",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "amount",
+            "dataType": "decimal",
+            "sourceColumn": "amount",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "order_price",
+            "dataType": "decimal",
+            "sourceColumn": "order_price",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "price_band",
+            "dataType": "string",
+            "sourceColumn": "price_band",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "payment_rows_in_order",
+            "dataType": "int64",
+            "sourceColumn": "payment_rows_in_order",
+            "summarizeBy": "none"
+          },
+          {
+            "type": "calculated",
+            "name": "instalment_band",
+            "dataType": "string",
+            "expression": "SWITCH(TRUE(), fact_payments[installments] = 0, BLANK(), fact_payments[installments] = 1, \"1. One\", fact_payments[installments] <= 3, \"2. 2-3\", fact_payments[installments] <= 6, \"3. 4-6\", fact_payments[installments] <= 10, \"4. 7-10\", \"5. 11+\")",
+            "summarizeBy": "none"
+          },
+          {
+            "type": "calculated",
+            "name": "instalment_group",
+            "dataType": "string",
+            "expression": "IF(fact_payments[installments] >= 7, \"7+ instalments\", \"1-6 instalments\")",
+            "summarizeBy": "none"
+          },
+          {
+            "type": "calculated",
+            "name": "recon_status",
+            "dataType": "string",
+            "expression": "LOOKUPVALUE(fact_orders[recon_status], fact_orders[order_id], fact_payments[order_id])",
+            "summarizeBy": "none"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "fact_payments",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = PostgreSQL.Database(Server, Database),",
+                "    Data = Source{[Schema=\"rpt\", Item=\"fact_payments\"]}[Data],",
+                "    Typed = Table.TransformColumnTypes(Data, {{\"order_id\", type text}, {\"payment_sequential\", Int64.Type}, {\"order_date\", type date}, {\"order_status\", type text}, {\"payment_type\", type text}, {\"installments\", Int64.Type}, {\"amount\", Currency.Type}, {\"order_price\", Currency.Type}, {\"price_band\", type text}, {\"payment_rows_in_order\", Int64.Type}})",
+                "in",
+                "    Typed"
+              ]
+            }
+          }
+        ],
+        "measures": [
+          {
+            "name": "Payment Value",
+            "expression": "SUM(fact_payments[amount])",
+            "formatString": "\"R$\" #,##0"
+          },
+          {
+            "name": "Payment Share",
+            "expression": "DIVIDE([Payment Value], CALCULATE([Payment Value], REMOVEFILTERS(fact_payments[payment_type])))",
+            "formatString": "0.0%"
+          },
+          {
+            "name": "Avg Instalments (Card)",
+            "expression": "IF(NOT ISBLANK(SELECTEDVALUE(fact_payments[price_band])), CALCULATE(AVERAGE(fact_payments[installments]), KEEPFILTERS(fact_payments[payment_type] = \"credit_card\")))",
+            "formatString": "0.00"
+          },
+          {
+            "name": "Share Paying in Instalments",
+            "expression": "IF(NOT ISBLANK(SELECTEDVALUE(fact_payments[price_band])), DIVIDE(CALCULATE(COUNTROWS(fact_payments), KEEPFILTERS(fact_payments[payment_type] = \"credit_card\"), KEEPFILTERS(fact_payments[installments] > 1)), CALCULATE(COUNTROWS(fact_payments), KEEPFILTERS(fact_payments[payment_type] = \"credit_card\"))))",
+            "formatString": "0.0%"
+          },
+          {
+            "name": "Value Share 7+ Instalments",
+            "expression": "DIVIDE(CALCULATE([Payment Value], KEEPFILTERS(fact_payments[payment_type] = \"credit_card\"), KEEPFILTERS(fact_payments[installments] >= 7)), CALCULATE([Payment Value], KEEPFILTERS(fact_payments[payment_type] = \"credit_card\")))",
+            "formatString": "0.00%"
+          },
+          {
+            "name": "Overpaid Share",
+            "expression": "VAR Single = CALCULATETABLE(fact_payments, KEEPFILTERS(fact_payments[payment_type] = \"credit_card\"), KEEPFILTERS(fact_payments[payment_rows_in_order] = 1), KEEPFILTERS(NOT ISBLANK(fact_payments[order_price])))\nRETURN DIVIDE(COUNTROWS(FILTER(Single, fact_payments[recon_status] = \"Overpaid\")), COUNTROWS(Single))",
+            "formatString": "0.00%"
+          }
+        ]
+      }
+    ],
+    "relationships": [
+      {
+        "name": "date_fact_orders",
+        "fromTable": "fact_orders",
+        "fromColumn": "order_date",
+        "toTable": "dim_date",
+        "toColumn": "date"
+      },
+      {
+        "name": "order_fact_orders",
+        "fromTable": "fact_orders",
+        "fromColumn": "order_id",
+        "toTable": "dim_order",
+        "toColumn": "order_id"
+      },
+      {
+        "name": "date_fact_items",
+        "fromTable": "fact_items",
+        "fromColumn": "order_date",
+        "toTable": "dim_date",
+        "toColumn": "date"
+      },
+      {
+        "name": "order_fact_items",
+        "fromTable": "fact_items",
+        "fromColumn": "order_id",
+        "toTable": "dim_order",
+        "toColumn": "order_id"
+      },
+      {
+        "name": "date_fact_payments",
+        "fromTable": "fact_payments",
+        "fromColumn": "order_date",
+        "toTable": "dim_date",
+        "toColumn": "date"
+      },
+      {
+        "name": "order_fact_payments",
+        "fromTable": "fact_payments",
+        "fromColumn": "order_id",
+        "toTable": "dim_order",
+        "toColumn": "order_id"
+      }
+    ],
+    "expressions": [
+      {
+        "name": "Server",
+        "kind": "m",
+        "expression": "\"localhost\" meta [IsParameterQuery=true, Type=\"Text\", IsParameterQueryRequired=true]"
+      },
+      {
+        "name": "Database",
+        "kind": "m",
+        "expression": "\"Olist\" meta [IsParameterQuery=true, Type=\"Text\", IsParameterQueryRequired=true]"
+      }
+    ],
+    "annotations": [
+      {
+        "name": "__PBI_TimeIntelligenceEnabled",
+        "value": "0"
+      }
+    ]
+  }
+}
