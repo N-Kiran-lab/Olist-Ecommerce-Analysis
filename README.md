@@ -44,6 +44,10 @@ Three tools, one pipeline: raw CSV to a checked dashboard.
 2. **Excel:** built a workbook with an interactive dashboard (four dropdown filters, six KPI cards, six charts), a KPI summary, SUMIFS analysis tables and a pivot table. A validation sheet compares Excel to PostgreSQL. All 28 checks match.
 3. **Power BI:** loaded the data from PostgreSQL, built a model with a date table and relationships, wrote DAX measures and made a two-page interactive dashboard with page buttons. Key figures were checked against the SQL results.
 
+![Olist pipeline: raw CSV files to checked dashboards](Diagrams/olist_pipeline.png)
+
+Seven raw files become typed clean tables. 17 pass/fail checks and 11 measured quirks run before the report views, and Power BI reads those views from PostgreSQL.
+
 ### Behind the scenes
 
 |Excel: interactive dashboard (dropdown filters)|Excel: validation check (all 28 checks pass)|
@@ -83,6 +87,10 @@ Power BI/   Olist_Analysis.pbip (with its report and model folders) and Screensh
 New data arrives? You don't have to start over. Reload, check, read.
 
 > **Repeatable, not scheduled.** You press the button yourself. Nothing runs on its own, and you refresh Power BI yourself too.
+
+![Olist refresh flow](Diagrams/olist_refresh.png)
+
+Run `olist_analysis.sql`. If it ends with `REFRESH OK`, refresh Power BI. If it errors, type `ROLLBACK;` and the old data stays. The Excel workbook and the `Clean/` files are saved copies and do not change.
 
 1. **Replace the files.** Save the new CSV files in `Data/` with the same names.
 2. **Run the SQL file** in pgAdmin's PSQL Tool, on a database named `Olist`:
