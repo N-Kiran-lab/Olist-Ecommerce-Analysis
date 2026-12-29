@@ -119,6 +119,10 @@ A successful refresh on the original data:
 
 ![Refresh finished with REFRESH OK](SQL/Refresh.png)
 
+## Data
+
+[Brazilian E-Commerce Public Dataset by Olist](https://www.kaggle.com/olistbr/brazilian-ecommerce), licensed under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/).
+
 ## Contact
 
 N Kiran | www.linkedin.com/in/n-kiran-81b9ba2ab | kirankandaalam@gmail.com
