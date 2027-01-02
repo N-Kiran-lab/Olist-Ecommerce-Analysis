@@ -4,6 +4,8 @@
 
 ![Power BI overview page](Power%20BI/Screenshots/overview.png)
 
+[Watch the 2-minute video, with voiceover and captions](https://kirankandaalam.github.io/projects/olist-ecommerce-analysis/)
+
 ## The problem
 
 An online marketplace wants to know whether the money customers paid matches what was billed, how people pay, and whether late deliveries go with poor reviews. Managers also want one place to check this, without asking an analyst every time.
